@@ -1,0 +1,59 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model CallJob {
+  id             String    @id @default(cuid())
+  phone          String
+  metadata       String?
+  idempotencyKey String?   @unique
+  status         String    @default("queued")
+  twilioCallSid  String?
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+  attempts       CallAttempt[]
+  events         CallEvent[]
+  transcriptLines TranscriptLine[]
+  messages       AgentMessage[]
+}
+
+model CallAttempt {
+  id         String    @id @default(cuid())
+  jobId      String
+  job        CallJob   @relation(fields: [jobId], references: [id])
+  startedAt  DateTime  @default(now())
+  endedAt    DateTime?
+  outcome    String?
+}
+
+model CallEvent {
+  id         String    @id @default(cuid())
+  jobId      String
+  job        CallJob   @relation(fields: [jobId], references: [id])
+  eventType  String
+  payload    String?
+  createdAt  DateTime  @default(now())
+}
+
+model TranscriptLine {
+  id        String   @id @default(cuid())
+  jobId     String
+  job       CallJob  @relation(fields: [jobId], references: [id])
+  role      String
+  text      String
+  createdAt DateTime @default(now())
+}
+
+model AgentMessage {
+  id        String   @id @default(cuid())
+  jobId     String
+  job       CallJob  @relation(fields: [jobId], references: [id])
+  role      String
+  content   String
+  createdAt DateTime @default(now())
+}
