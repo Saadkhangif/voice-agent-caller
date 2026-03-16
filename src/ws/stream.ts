@@ -87,6 +87,7 @@ export function handleStreamUpgrade(server: http.Server): void {
 
   wss.on('connection', (ws: WebSocket) => {
     let callSid: string | null = null;
+    let streamSid: string | null = null;
     let jobId: string | null = null;
     const audioChunks: Buffer[] = [];
     const conversationHistory: { role: 'user' | 'assistant'; content: string }[] = [];
@@ -106,6 +107,7 @@ export function handleStreamUpgrade(server: http.Server): void {
           case 'start':
             if (message.start) {
               callSid = message.start.callSid;
+              streamSid = message.start.streamSid;
               console.log(`Stream started for call ${callSid}`);
               const job = await prisma.callJob.findFirst({
                 where: { twilioCallSid: callSid },
@@ -164,7 +166,7 @@ export function handleStreamUpgrade(server: http.Server): void {
                     ws.send(
                       JSON.stringify({
                         event: 'media',
-                        streamSid: message.streamSid,
+                        streamSid: streamSid ?? message.streamSid,
                         media: { payload: base64Audio },
                       }),
                     );
