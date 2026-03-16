@@ -3,6 +3,9 @@ import WebSocket, { WebSocketServer } from 'ws';
 import prisma from '../db/prisma';
 import { transcribeAudio, chat, textToSpeech } from '../services/openaiService';
 
+// ITU-T G.711 μ-law bias constant
+const MULAW_BIAS = 33;
+
 interface TwilioMessage {
   event: string;
   streamSid?: string;
@@ -25,7 +28,6 @@ interface TwilioMessage {
 }
 
 function mulawToLinear(mulawSample: number): number {
-  const MULAW_BIAS = 33;
   const inverted = ~mulawSample & 0xff;
   const sign = inverted & 0x80;
   const exponent = (inverted >> 4) & 0x07;
@@ -36,7 +38,6 @@ function mulawToLinear(mulawSample: number): number {
 }
 
 function linearToMulaw(sample: number): number {
-  const MULAW_BIAS = 33;
   const MAX = 32767;
   const sign = sample < 0 ? 0x80 : 0;
   if (sample < 0) sample = -sample;
@@ -90,7 +91,8 @@ export function handleStreamUpgrade(server: http.Server): void {
     const audioChunks: Buffer[] = [];
     const conversationHistory: { role: 'user' | 'assistant'; content: string }[] = [];
     let processingAudio = false;
-    const CHUNK_THRESHOLD = 50;
+    // Process every 50 media packets (~1 second at 8 kHz μ-law, 20 ms frames)
+    const CHUNK_THRESHOLD = parseInt(process.env.AUDIO_CHUNK_THRESHOLD || '50', 10);
 
     ws.on('message', async (data: WebSocket.RawData) => {
       try {

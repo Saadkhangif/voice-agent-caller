@@ -32,6 +32,8 @@ router.post('/', async (req: Request, res: Response) => {
         data: {
           phone,
           metadata: metadata ? JSON.stringify(metadata) : undefined,
+          // idempotencyKey applies only to the first phone; subsequent phones in a batch
+          // are always created fresh even on retry (unique constraint is per-job).
           idempotencyKey: index === 0 ? (idempotencyKey ?? null) : null,
           status: 'queued',
         },

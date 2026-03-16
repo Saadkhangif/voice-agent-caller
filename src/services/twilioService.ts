@@ -21,6 +21,7 @@ export async function makeCall(job: CallJob): Promise<void> {
   };
 
   if (process.env.ENABLE_AMD === 'true') {
+    // machineDetection is a valid Twilio param but missing from older type definitions
     (callParams as unknown as Record<string, unknown>).machineDetection = 'DetectMessageEnd';
   }
 
