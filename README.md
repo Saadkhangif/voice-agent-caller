@@ -17,21 +17,15 @@ A conversational outbound voice agent built with **Express + TypeScript**, **Twi
 
 ```bash
 # 1. Clone & enter the repo
-git clone https://github.com/your-org/voice-agent-caller.git
+git clone https://github.com/Saadkhangif/voice-agent-caller.git
 cd voice-agent-caller
 
-# 2. Install dependencies
+# 2. Install dependencies  (also auto-generates the Prisma client)
 npm install
 
-# 3. Set up environment variables
+# 3. (Optional) copy the env template and fill in real credentials
 cp .env.example .env
-# Edit .env and fill in your real credentials
-
-# 4. Generate the Prisma client
-DATABASE_URL="file:./dev.db" npm run db:generate
-
-# 5. Push the schema to create the SQLite database
-DATABASE_URL="file:./dev.db" npm run db:push
+# Leave DRY_RUN=true to test locally without a Twilio or OpenAI account
 ```
 
 ---
@@ -39,15 +33,20 @@ DATABASE_URL="file:./dev.db" npm run db:push
 ## Running Locally
 
 ```bash
-# Development mode with auto-reload (uses .env values)
-DRY_RUN=true npm run dev
+# Development mode with auto-reload
+npm run dev
 
-# Or build and run compiled output
+# Or: build once and run compiled output
 npm run build
-DRY_RUN=true npm start
+npm start
 ```
 
-> **DRY_RUN=true** skips real Twilio/OpenAI calls so you can test the queue and API logic without credentials.
+> **First-run note:** before the server begins accepting connections it
+> checks whether the SQLite tables exist and, if not, automatically runs
+> `prisma db push` — no manual database setup required.
+
+> **DRY_RUN=true** (default in `.env.example`) skips real Twilio/OpenAI calls
+> so you can test the queue and API logic without credentials.
 
 ---
 

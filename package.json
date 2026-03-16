@@ -9,9 +9,9 @@
     "start": "node dist/index.js",
     "lint": "eslint src --ext .ts",
     "format": "prettier --write \"src/**/*.ts\"",
-    "db:generate": "prisma generate",
-    "db:migrate": "prisma migrate dev",
-    "db:push": "prisma db push",
+    "db:generate": "node scripts/db-setup.js generate",
+    "db:migrate": "node scripts/db-setup.js migrate dev",
+    "db:push": "node scripts/db-setup.js db push",
     "test": "jest --passWithNoTests"
   },
   "dependencies": {
